@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from . import app, db
+from . import db
 
 
 class Opinion(db.Model):

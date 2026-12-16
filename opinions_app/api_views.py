@@ -1,6 +1,7 @@
 from flask import jsonify, request
 
-from . import app
+from . import app, db
+from .error_handlers import InvalidAPIUsage
 from .models import Opinion
 
 
@@ -15,8 +16,17 @@ def get_opinions():
     return jsonify({'opinions': opinions_list}), 200
 
 
+@app.route('/api/opinions/', methods=['POST'])
 def add_opinion():
-    pass
+    data = request.get_json()
+    if not data or 'title' not in data or 'text' not in data:
+        raise InvalidAPIUsage('Поля title и text обязательны')
+
+    opinion = Opinion()
+    opinion.from_dict(data)
+    db.session.add(opinion)
+    db.session.commit()
+    return jsonify({'opinion': opinion.to_dict()}), 201
 
 
 def get_opinion(id):

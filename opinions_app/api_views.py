@@ -1,5 +1,7 @@
 from flask import jsonify, request
 
+from opinions_app.views import random_opinion
+
 from . import app, db
 from .error_handlers import InvalidAPIUsage
 from .models import Opinion
@@ -60,5 +62,9 @@ def delete_opinion(id):
     return '', 204
 
 
+@app.route('/api/opinions/random/', methods=['GET'])
 def get_random_opinion():
-    pass
+    opinion = random_opinion()
+    if opinion is not None:
+        return ({'opinion': opinion.to_dict()}), 200
+    raise InvalidAPIUsage('В базе нет мнений', 404)

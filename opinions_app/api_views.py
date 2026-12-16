@@ -49,8 +49,15 @@ def update_opinion(id):
     return jsonify({'opinion': opinion.to_dict()}), 200
 
 
+@app.route('/api/opinions/<int:id>/', methods=['DELETE'])
 def delete_opinion(id):
-    pass
+    opinion = db.session.get(Opinion, id)
+    if opinion is None:
+        raise InvalidAPIUsage('Мнение не найдено', 404)
+
+    db.session.delete(opinion)
+    db.session.commit()
+    return '', 204
 
 
 def get_random_opinion():
